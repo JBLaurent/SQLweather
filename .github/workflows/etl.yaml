@@ -1,0 +1,23 @@
+name: ETL météo
+
+on:
+  schedule:
+    - cron: "0 * * * *"      # toutes les heures, à H:00 (UTC)
+  workflow_dispatch:          # permet de le lancer à la main
+
+jobs:
+  run-etl:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+
+      - run: pip install -r requirements.txt
+
+      - run: python etl.py
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
